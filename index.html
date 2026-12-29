@@ -31,17 +31,17 @@
             height: 100vh;
             display: grid;
             grid-template-rows: 1fr 96px;
-            grid-template-columns: 260px 1fr;
+            grid-template-columns: 265px 1fr;
             overflow: hidden;
             user-select: none;
         }
 
         .sidebar {
             background-color: var(--bg-sidebar);
-            padding: 22px 16px;
+            padding: 20px 16px;
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 16px;
             border-right: 1px solid var(--border);
         }
 
@@ -56,6 +56,58 @@
         }
 
         .logo span {
+            color: var(--accent);
+        }
+
+        /* Карточка профиля */
+        .profile-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .profile-card:hover {
+            border-color: var(--accent);
+            background: var(--bg-hover);
+        }
+
+        .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: var(--wave-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .profile-name {
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .profile-sub {
+            font-size: 11px;
             color: var(--accent);
         }
 
@@ -133,19 +185,19 @@
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: 10px;
-            padding: 12px;
+            padding: 10px 12px;
             font-size: 12px;
             color: var(--text-muted);
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
         }
 
         .api-status-btn {
             background: var(--bg-hover);
             color: var(--text-main);
             border: none;
-            padding: 8px 10px;
+            padding: 7px 10px;
             border-radius: 6px;
             font-size: 12px;
             font-weight: 600;
@@ -397,7 +449,7 @@
             border-top: 1px solid var(--border);
             padding: 0 24px;
             display: grid;
-            grid-template-columns: 310px 1fr 250px;
+            grid-template-columns: 310px 1fr 240px;
             align-items: center;
             gap: 16px;
         }
@@ -422,7 +474,6 @@
             object-fit: cover;
         }
 
-        /* Живой визуализатор */
         .eq-bars {
             display: flex;
             align-items: flex-end;
@@ -533,17 +584,76 @@
             border-color: var(--accent);
         }
 
-        /* Окно YouTube всегда скрыто в фоне (работает только звук) */
+        /* YouTube плеер вынесен за пределы экрана, чтобы браузер не блокировал автозапуск звука */
         #yt-box {
             position: fixed;
-            bottom: 0;
-            right: 0;
-            width: 1px;
-            height: 1px;
-            opacity: 0;
+            left: -9999px;
+            top: -9999px;
+            width: 240px;
+            height: 135px;
             pointer-events: none;
-            overflow: hidden;
-            z-index: -1;
+        }
+
+        /* Модальное окно аккаунта */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+        }
+
+        .modal-card {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 18px;
+            padding: 28px;
+            width: 92%;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .user-chip {
+            background: #27272a;
+            color: #fff;
+            border: 1px solid #3f3f46;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .user-chip:hover, .user-chip.active {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+        }
+
+        .sync-row {
+            display: flex;
+            gap: 8px;
         }
 
         .drop-overlay {
@@ -566,12 +676,49 @@
 
     <div class="drop-overlay" id="dropOverlay">Отпусти MP3 / аудиофайлы, чтобы добавить в My Music 🎵</div>
 
+    <!-- Окно входа / смены аккаунта -->
+    <div class="modal-backdrop" id="accountModal" onclick="if(event.target===this) closeAccountModal()">
+        <div class="modal-card">
+            <div class="modal-title">
+                <span>👤 Профиль My Music</span>
+                <button class="icon-btn" onclick="closeAccountModal()">✕</button>
+            </div>
+            <p style="font-size:13px; color:var(--text-muted); line-height:1.4;">
+                У каждого аккаунта свои плейлисты, любимые треки и «Моя волна». Выбери профиль или создай новый:
+            </p>
+            <div class="user-chips" id="userChipsList"></div>
+            <div class="sync-row">
+                <input type="text" class="input-box" id="newAccountName" placeholder="Введи имя или ник..." onkeydown="if(event.key==='Enter') loginOrCreateAccount()">
+                <button class="btn-primary" onclick="loginOrCreateAccount()">Войти</button>
+            </div>
+            <div style="border-top:1px solid var(--border); padding-top:12px; display:flex; flex-direction:column; gap:8px;">
+                <span style="font-size:12px; color:var(--text-muted);">Перенос медиатеки на телефон / другой ПК:</span>
+                <div class="sync-row">
+                    <button class="btn-secondary" style="flex:1; font-size:12px;" onclick="exportAccountCode()">📤 Скопировать код профиля</button>
+                    <button class="btn-secondary" style="flex:1; font-size:12px;" onclick="importAccountCode()">📥 Вставить код</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <aside class="sidebar">
         <div class="logo">🎧 My <span>Music</span></div>
+
+        <div class="profile-card" onclick="openAccountModal()" title="Нажми, чтобы сменить аккаунт или перенести плейлисты">
+            <div class="profile-info">
+                <div class="avatar" id="userAvatar">V</div>
+                <div>
+                    <div class="profile-name" id="userNameDisplay">Vasilisa</div>
+                    <div class="profile-sub">Сменить аккаунт ▾</div>
+                </div>
+            </div>
+            <span>⚙️</span>
+        </div>
+
         <nav class="nav-menu">
-            <button class="nav-btn active" onclick="setFilter('all', this)"><span>🏠 Главная и Волна</span></button>
-            <button class="nav-btn" onclick="loadTrending(this)"><span>🔥 В тренде / Чарты</span></button>
-            <button class="nav-btn" onclick="setFilter('liked', this)"><span>💚 Любимые треки</span></button>
+            <button class="nav-btn active" id="navAll" onclick="setFilter('all', this)"><span>🏠 Главная и Волна</span></button>
+            <button class="nav-btn" id="navTrend" onclick="loadTrending(this)"><span>🔥 В тренде / Чарты</span></button>
+            <button class="nav-btn" id="navLiked" onclick="setFilter('liked', this)"><span>💚 Любимые треки</span></button>
         </nav>
 
         <div class="playlists-header">
@@ -666,7 +813,7 @@
             <button class="pill-btn" id="speedBtn" onclick="cycleSpeed()" title="Режим Slowed / Sped Up">1.0x</button>
             <button class="pill-btn" id="sleepBtn" onclick="cycleSleepTimer()" title="Таймер сна">🌙</button>
             <span>🔊</span>
-            <input type="range" id="volumeBar" value="80" min="0" max="100" style="max-width: 85px;" oninput="setVolume(this.value)">
+            <input type="range" id="volumeBar" value="80" min="0" max="100" style="max-width: 90px;" oninput="setVolume(this.value)">
         </div>
     </footer>
 
@@ -683,22 +830,24 @@
             'linear-gradient(135deg, #10b981, #059669)'
         ];
 
-        let savedOnlineTracks = JSON.parse(localStorage.getItem('mm_saved_tracks')) || [
-            {
-                id: 'yt_jfKfPfyJRdk',
-                type: 'youtube',
-                videoId: 'jfKfPfyJRdk',
-                title: 'lofi hip hop radio 📚 beats to relax/study to',
-                artist: 'Lofi Girl',
-                badge: 'YouTube Онлайн',
-                coverImg: 'https://i.ytimg.com/vi/jfKfPfyJRdk/mqdefault.jpg',
-                liked: true,
-                playlist: 'Ночной вайб'
-            }
-        ];
+        const starterTrack = {
+            id: 'yt_jfKfPfyJRdk',
+            type: 'youtube',
+            videoId: 'jfKfPfyJRdk',
+            title: 'lofi hip hop radio 📚 beats to relax/study to',
+            artist: 'Lofi Girl',
+            badge: 'YouTube Онлайн',
+            coverImg: 'https://i.ytimg.com/vi/jfKfPfyJRdk/mqdefault.jpg',
+            liked: true,
+            playlist: 'Ночной вайб'
+        };
 
-        let tracks = [...savedOnlineTracks];
-        let playlists = JSON.parse(localStorage.getItem('mm_playlists')) || ['Ночной вайб', 'Ремиксы', 'Избранное'];
+        // Система аккаунтов
+        let accountsList = JSON.parse(localStorage.getItem('mm_accounts')) || ['Vasilisa'];
+        let currentUser = localStorage.getItem('mm_current_user') || accountsList[0];
+
+        let tracks = [];
+        let playlists = [];
         let currentFilter = 'all';
         let currentIndex = -1;
         let isPlaying = false;
@@ -715,17 +864,122 @@
         const audio = document.getElementById('localAudio');
         audio.volume = 0.8;
 
+        function getUserKey(suffix) {
+            return `mm_u_${currentUser}_${suffix}`;
+        }
+
+        function loadUserData() {
+            document.getElementById('userNameDisplay').textContent = currentUser;
+            document.getElementById('userAvatar').textContent = currentUser.charAt(0).toUpperCase();
+
+            const saved = JSON.parse(localStorage.getItem(getUserKey('tracks')));
+            tracks = (saved && saved.length > 0) ? saved : [{ ...starterTrack }];
+            playlists = JSON.parse(localStorage.getItem(getUserKey('playlists'))) || ['Ночной вайб', 'Ремиксы', 'Избранное'];
+            currentFilter = 'all';
+            renderPlaylists();
+            renderTracks();
+        }
+
+        function saveState() {
+            const toSave = tracks.filter(t => t.type === 'youtube' && (t.liked || t.playlist));
+            localStorage.setItem(getUserKey('tracks'), JSON.stringify(toSave));
+            localStorage.setItem(getUserKey('playlists'), JSON.stringify(playlists));
+            localStorage.setItem('mm_accounts', JSON.stringify(accountsList));
+            localStorage.setItem('mm_current_user', currentUser);
+        }
+
+        function openAccountModal() {
+            renderAccountChips();
+            document.getElementById('accountModal').style.display = 'flex';
+        }
+
+        function closeAccountModal() {
+            document.getElementById('accountModal').style.display = 'none';
+        }
+
+        function renderAccountChips() {
+            const box = document.getElementById('userChipsList');
+            box.innerHTML = '';
+            accountsList.forEach(acc => {
+                const btn = document.createElement('button');
+                btn.className = 'user-chip' + (acc === currentUser ? ' active' : '');
+                btn.textContent = (acc === currentUser ? '✓ ' : '👤 ') + acc;
+                btn.onclick = () => {
+                    currentUser = acc;
+                    saveState();
+                    loadUserData();
+                    closeAccountModal();
+                };
+                box.appendChild(btn);
+            });
+        }
+
+        function loginOrCreateAccount() {
+            const input = document.getElementById('newAccountName');
+            const name = input.value.trim();
+            if (!name) return;
+            if (!accountsList.includes(name)) {
+                accountsList.push(name);
+            }
+            currentUser = name;
+            input.value = '';
+            saveState();
+            loadUserData();
+            closeAccountModal();
+        }
+
+        function exportAccountCode() {
+            const payload = {
+                user: currentUser,
+                playlists: playlists,
+                tracks: tracks.filter(t => t.type === 'youtube' && (t.liked || t.playlist))
+            };
+            const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+            navigator.clipboard.writeText(code).then(() => {
+                alert('Код твоего аккаунта скопирован! Отправь его себе (например, в Избранное в Telegram) и вставь на другом устройстве.');
+            }).catch(() => {
+                prompt('Скопируй этот код профиля вручную:', code);
+            });
+        }
+
+        function importAccountCode() {
+            const code = prompt('Вставь код аккаунта, скопированный с другого устройства:');
+            if (!code || !code.trim()) return;
+            try {
+                const decoded = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+                if (!decoded.user || !Array.isArray(decoded.tracks)) throw new Error();
+                if (!accountsList.includes(decoded.user)) accountsList.push(decoded.user);
+                currentUser = decoded.user;
+                playlists = decoded.playlists || ['Избранное'];
+                tracks = decoded.tracks;
+                saveState();
+                loadUserData();
+                closeAccountModal();
+                alert(`Аккаунт «${currentUser}» успешно загружен!`);
+            } catch (e) {
+                alert('Неверный код профиля. Убедись, что скопировала его полностью.');
+            }
+        }
+
+        // Подключение YouTube API
         const ytScript = document.createElement('script');
         ytScript.src = "https://www.youtube.com/iframe_api";
         document.head.appendChild(ytScript);
 
         function onYouTubeIframeAPIReady() {
             ytPlayer = new YT.Player('yt-player', {
-                height: '200',
-                width: '200',
-                playerVars: { 'playsinline': 1, 'controls': 0, 'origin': window.location.origin },
+                height: '135',
+                width: '240',
+                playerVars: {
+                    'playsinline': 1,
+                    'controls': 0,
+                    'origin': window.location.origin
+                },
                 events: {
-                    'onReady': () => { ytReady = true; ytPlayer.setVolume(80); },
+                    'onReady': () => {
+                        ytReady = true;
+                        ytPlayer.setVolume(80);
+                    },
                     'onStateChange': (e) => {
                         if (e.data === YT.PlayerState.ENDED) {
                             if (isRepeat) { ytPlayer.seekTo(0); ytPlayer.playVideo(); }
@@ -733,15 +987,13 @@
                         }
                         if (e.data === YT.PlayerState.PLAYING) { isPlaying = true; updatePlayButton(); }
                         if (e.data === YT.PlayerState.PAUSED) { isPlaying = false; updatePlayButton(); }
+                    },
+                    'onError': () => {
+                        // Если конкретный трек заблокирован правообладателем, автоматически переключаем на следующий
+                        setTimeout(() => nextTrack(), 600);
                     }
                 }
             });
-        }
-
-        function saveState() {
-            const toSave = tracks.filter(t => t.type === 'youtube' && (t.liked || t.playlist));
-            localStorage.setItem('mm_saved_tracks', JSON.stringify(toSave));
-            localStorage.setItem('mm_playlists', JSON.stringify(playlists));
         }
 
         function configureApiKey() {
@@ -995,17 +1247,22 @@
             }
 
             audio.pause();
-            if (ytReady && ytPlayer.stopVideo) ytPlayer.stopVideo();
+            if (ytReady && ytPlayer && ytPlayer.stopVideo) ytPlayer.stopVideo();
 
             if (track.type === 'local') {
                 audio.src = track.src;
                 audio.playbackRate = playbackRate;
                 audio.play();
                 isPlaying = true;
-            } else if (track.type === 'youtube' && ytReady) {
-                ytPlayer.loadVideoById(track.videoId);
-                setTimeout(() => { if (ytPlayer.setPlaybackRate) ytPlayer.setPlaybackRate(playbackRate); }, 600);
-                isPlaying = true;
+            } else if (track.type === 'youtube') {
+                if (ytReady && ytPlayer && ytPlayer.loadVideoById) {
+                    ytPlayer.loadVideoById(track.videoId);
+                    setTimeout(() => { if (ytPlayer.setPlaybackRate) ytPlayer.setPlaybackRate(playbackRate); }, 600);
+                    isPlaying = true;
+                } else {
+                    setTimeout(() => playTrack(index), 500);
+                    return;
+                }
             }
 
             updatePlayButton();
@@ -1021,8 +1278,9 @@
             if (track.type === 'local') {
                 if (audio.paused) { audio.play(); isPlaying = true; }
                 else { audio.pause(); isPlaying = false; }
-            } else if (ytReady) {
-                if (ytPlayer.getPlayerState() === 1) { ytPlayer.pauseVideo(); isPlaying = false; }
+            } else if (ytReady && ytPlayer) {
+                const state = ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+                if (state === 1) { ytPlayer.pauseVideo(); isPlaying = false; }
                 else { ytPlayer.playVideo(); isPlaying = true; }
             }
             updatePlayButton();
@@ -1079,7 +1337,7 @@
                 btn.classList.remove('active');
             }
             audio.playbackRate = playbackRate;
-            if (ytReady && ytPlayer.setPlaybackRate) ytPlayer.setPlaybackRate(playbackRate);
+            if (ytReady && ytPlayer && ytPlayer.setPlaybackRate) ytPlayer.setPlaybackRate(playbackRate);
         }
 
         function cycleSleepTimer() {
@@ -1158,7 +1416,7 @@
                 if (!track) return;
                 let cur = 0, dur = 0;
                 if (track.type === 'local') { cur = audio.currentTime; dur = audio.duration; }
-                else if (ytReady && ytPlayer.getCurrentTime) { cur = ytPlayer.getCurrentTime(); dur = ytPlayer.getDuration(); }
+                else if (ytReady && ytPlayer && ytPlayer.getCurrentTime) { cur = ytPlayer.getCurrentTime(); dur = ytPlayer.getDuration(); }
 
                 if (dur > 0) {
                     document.getElementById('progressBar').value = (cur / dur) * 100;
@@ -1172,12 +1430,12 @@
             const track = tracks[currentIndex];
             if (!track) return;
             if (track.type === 'local' && audio.duration) audio.currentTime = (val / 100) * audio.duration;
-            else if (ytReady && ytPlayer.getDuration) ytPlayer.seekTo((val / 100) * ytPlayer.getDuration(), true);
+            else if (ytReady && ytPlayer && ytPlayer.getDuration) ytPlayer.seekTo((val / 100) * ytPlayer.getDuration(), true);
         }
 
         function setVolume(val) {
             audio.volume = val / 100;
-            if (ytReady && ytPlayer.setVolume) ytPlayer.setVolume(val);
+            if (ytReady && ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(val);
         }
 
         audio.addEventListener('ended', () => {
@@ -1185,8 +1443,7 @@
             else nextTrack();
         });
 
-        renderPlaylists();
-        renderTracks();
+        loadUserData();
     </script>
 </body>
 </html>
